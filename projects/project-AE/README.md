@@ -18,8 +18,9 @@ the leveling cog:
 
 - [`formulas.md`](formulas.md) defines the level and RNK formulas, lists
   alternative progression curves, and explains how XP thresholds relate to
-  the progress display. The active base curve is linear:
-  `G_n = 180 + (n - 1) * 255`.
+  the progress display. The active base curve uses zero-based transition
+  index `n`: `G_n = 180 + n * 255`. For displayed level `L`, the same
+  requirement is `180 + (L - 1) * 255`.
 - [`init_out.md`](init_out.md) is a generated comparison table for the
   initial level-curve candidates across Levels 1 through 100. It is useful
   for comparing the current linear curve with multiplicative, percentage,
@@ -31,4 +32,6 @@ the leveling cog:
 The active implementation is in
 `Jahoda/disc/cogs/levelsys/modules/level.py`. It uses exponential scaling of
 the entire level requirement by RNK: `2^r * G_n`, with RNK represented as a
-zero-based internal value.
+zero-based internal value. The comparison tables in `rnk.md` instead label
+their columns `RNK 1` through `RNK 10` and use those labels as `r = 1..10`;
+they omit the `r = 0` base column.

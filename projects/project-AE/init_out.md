@@ -1,5 +1,8 @@
 ## Total XP Required for the Current Linear Formula
 
+The table displays levels `L = 1..100`; its row `L` is transition index
+`n = L - 1` in the formulas.
+
 The table lists the XP requirement for each level. To find the total XP
 required to complete all 100 levels, add every level requirement:
 

@@ -1,4 +1,10 @@
 
+The `RNK 1` through `RNK 10` columns use `r = 1..10` as the multiplier or
+exponent and omit the `r = 0` base column. Thus, the linear table scales the
+base requirement by `r + 1` (2x through 11x), while the exponential table
+scales it by `2^r` (2x through 1024x). These displayed labels are not the
+runtime's zero-based RNK values.
+
 ### Linear Entire Requirement
 
 | level | RNK 1 | RNK 2 | RNK 3 | RNK 4 | RNK 5 | RNK 6 | RNK 7 | RNK 8 | RNK 9 | RNK 10 |
@@ -210,6 +216,9 @@
 | 100 | 50850 | 101700 | 203400 | 406800 | 813600 | 1627200 | 3254400 | 6508800 | 13017600 | 26035200 |
 
 ### RNK Initial and Growth
+
+This table currently duplicates the linear entire-requirement values above;
+it does not represent a separate initial-versus-growth scaling model.
 
 | level | RNK 1 | RNK 2 | RNK 3 | RNK 4 | RNK 5 | RNK 6 | RNK 7 | RNK 8 | RNK 9 | RNK 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

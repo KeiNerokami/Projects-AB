@@ -5,6 +5,9 @@ level `n + 1`; it is not cumulative XP. The player's current-level XP resets
 to `0` after a level-up, while the formula determines the requirement for the
 next transition:
 
+For displayed level `L`, the transition index is `n = L - 1`, so the same
+requirement can be written as `G_{L-1}`.
+
 $$
 \text{displayed XP} = \text{current-level XP} \, / \, G_n
 $$
@@ -139,34 +142,35 @@ $$
 
 | # | Formula | Description |
 | --- | --- | --- |
-| 1 | $$G_n^{(r)} = (r + 1)[G_0 + (n - 1)M]$$ | Linear RNK scaling of the entire requirement |
-| 2 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)$$ | Linear RNK scaling of the level increment |
-| 3 | $$G_n^{(r)} = G_0 + (n - 1)M(2^r)$$ | Exponential RNK scaling of the level increment |
+| 1 | $$G_n^{(r)} = (r + 1)[G_0 + nM]$$ | Linear RNK scaling of the entire requirement |
+| 2 | $$G_n^{(r)} = G_0 + nM(r + 1)$$ | Linear RNK scaling of the level increment |
+| 3 | $$G_n^{(r)} = G_0 + nM(2^r)$$ | Exponential RNK scaling of the level increment |
 | 4 | $$G_n^{(r)} = 2^r[G_0 + nM]$$ | Active exponential RNK scaling of the entire requirement |
-| 5 | $$G_n^{(r)} = G_0 + (n - 1)M S(r)$$ | Generic RNK scaling |
-| 6 | $$G_n^{(r)} = G_0 + (n - 1)M S(r,n)$$ | Generic RNK and level scaling |
-| 7 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^p$$ | Polynomial RNK scaling, where `p > 0` |
-| 8 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^2$$ | Quadratic RNK scaling |
-| 9 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^3$$ | Cubic RNK scaling |
-| 10 | $$G_n^{(r)} = G_0 + (n - 1)M a^r$$ | Compound or exponential RNK growth, where `a > 1` |
-| 11 | $$G_n^{(r)} = G_0 + (n - 1)M f(r)$$ | Custom RNK growth |
-| 12 | $$M_r = M f(r)$$<br>$$G_n^{(r)} = G_0 + (n - 1)M_r$$ | RNK changes the increment itself |
-| 13 | $$G_n^{(r)} = G_0 f(r) + (n - 1)M f(r)$$ | RNK changes both initial XP and growth |
-| 14 | $$G_n^{(r)} = G_0 + M[(n - 1)^{r+1}]$$ | RNK and level exponential growth |
-| 15 | $$G_n^{(r)} = G_0 + M(n - 1)S(r,n)$$ | RNK affects the curve, not just the scale |
+| 5 | $$G_n^{(r)} = G_0 + nM S(r)$$ | Generic RNK scaling |
+| 6 | $$G_n^{(r)} = G_0 + nM S(r,n)$$ | Generic RNK and level scaling |
+| 7 | $$G_n^{(r)} = G_0 + nM(r + 1)^p$$ | Polynomial RNK scaling, where `p > 0` |
+| 8 | $$G_n^{(r)} = G_0 + nM(r + 1)^2$$ | Quadratic RNK scaling |
+| 9 | $$G_n^{(r)} = G_0 + nM(r + 1)^3$$ | Cubic RNK scaling |
+| 10 | $$G_n^{(r)} = G_0 + nM a^r$$ | Compound or exponential RNK growth, where `a > 1` |
+| 11 | $$G_n^{(r)} = G_0 + nM f(r)$$ | Custom RNK growth |
+| 12 | $$M_r = M f(r)$$<br>$$G_n^{(r)} = G_0 + nM_r$$ | RNK changes the increment itself |
+| 13 | $$G_n^{(r)} = G_0 f(r) + nM f(r)$$ | RNK changes both initial XP and growth |
+| 14 | $$G_n^{(r)} = G_0 + M[n^{r+1}]$$ | RNK and level exponential growth |
+| 15 | $$G_n^{(r)} = G_0 + MnS(r,n)$$ | RNK affects the curve, not just the scale |
 
 For formula 13, the equivalent form is:
 
 $$
-G_n^{(r)} = f(r)[G_0 + (n - 1)M]
+G_n^{(r)} = f(r)[G_0 + nM]
 $$
 
 
-**Inverse RNK Formulas (Cumulative-Total Model)**
+**Inverse RNK Threshold Formulas**
 
-The inverse formulas below apply only when XP is cumulative and directly
-encodes level position. They do not apply to the reset-on-level-up model,
-where level resolution uses the stored level plus current-level XP.
+These formulas invert a single transition's XP requirement, not cumulative XP.
+Here, `XP` is the requirement for one transition; the result `L` is the
+displayed level whose transition has that requirement. They do not resolve a
+player's level from total accumulated XP.
 <!-- 
 | Formula | Description |
 | --- | --- |
@@ -176,50 +180,44 @@ where level resolution uses the stored level plus current-level XP.
 
 | # | Formula | Description | Inverse |
 | --- | --- | --- | --- |
-| 1 | $$G_n^{(r)} = (r + 1)[G_0 + (n - 1)M]$$ | Linear RNK scaling of the entire requirement | $$L(XP,r) = \left\lfloor \frac{XP/(r+1)-G_0}{M} \right\rfloor + 1$$ |
-| 2 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)$$ | Linear RNK scaling of the level increment | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)} \right\rfloor + 1$$ |
-| 3 | $$G_n^{(r)} = G_0 + (n - 1)M(2^r)$$ | Exponential RNK scaling of the level increment | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M2^r} \right\rfloor + 1$$ |
-| 4 | $$G_n^{(r)} = 2^r[G_0 + (n - 1)M]$$ | Exponential RNK scaling of the entire requirement | $$L(XP,r) = \left\lfloor \frac{XP/2^r-G_0}{M} \right\rfloor + 1$$ |
-| 5 | $$G_n^{(r)} = G_0 + (n - 1)M S(r)$$ | Generic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M S(r)} \right\rfloor + 1$$ |
-| 6 | $$G_n^{(r)} = G_0 + (n - 1)M S(r,n)$$ | Generic RNK and level scaling | $$\text{No general closed-form inverse; depends on }S(r,n)$$ |
-| 7 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^p$$ | Polynomial RNK scaling, where $p>0$ | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^p} \right\rfloor + 1$$ |
-| 8 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^2$$ | Quadratic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^2} \right\rfloor + 1$$ |
-| 9 | $$G_n^{(r)} = G_0 + (n - 1)M(r + 1)^3$$ | Cubic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^3} \right\rfloor + 1$$ |
-| 10 | $$G_n^{(r)} = G_0 + (n - 1)M a^r$$ | Compound or exponential RNK growth, where $a>1$ | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{Ma^r} \right\rfloor + 1$$ |
-| 11 | $$G_n^{(r)} = G_0 + (n - 1)M f(r)$$ | Custom RNK growth | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M f(r)} \right\rfloor + 1$$ |
-| 12 | $$M_r = M f(r)$$<br>$$G_n^{(r)} = G_0 + (n - 1)M_r$$ | RNK changes the increment itself | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M_r} \right\rfloor + 1$$ |
-| 13 | $$G_n^{(r)} = G_0 f(r) + (n - 1)M f(r)$$ | RNK changes both initial XP and growth | $$L(XP,r) = \left\lfloor \frac{XP/f(r)-G_0}{M} \right\rfloor + 1$$ |
-| 14 | $$G_n^{(r)} = G_0 + M[(n - 1)^{r+1}]$$ | RNK and level exponential growth | $$L(XP,r) = \left\lfloor \left(\frac{XP-G_0}{M}\right)^{1/(r+1)} \right\rfloor + 1$$ |
-| 15 | $$G_n^{(r)} = G_0 + M(n - 1)S(r,n)$$ | RNK affects the curve, not just the scale | $$\text{No general closed-form inverse; depends on }S(r,n)$$ |
+| 1 | $$G_n^{(r)} = (r + 1)[G_0 + nM]$$ | Linear RNK scaling of the entire requirement | $$L(XP,r) = \left\lfloor \frac{XP/(r+1)-G_0}{M} \right\rfloor + 1$$ |
+| 2 | $$G_n^{(r)} = G_0 + nM(r + 1)$$ | Linear RNK scaling of the level increment | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)} \right\rfloor + 1$$ |
+| 3 | $$G_n^{(r)} = G_0 + nM(2^r)$$ | Exponential RNK scaling of the level increment | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M2^r} \right\rfloor + 1$$ |
+| 4 | $$G_n^{(r)} = 2^r[G_0 + nM]$$ | Exponential RNK scaling of the entire requirement | $$L(XP,r) = \left\lfloor \frac{XP/2^r-G_0}{M} \right\rfloor + 1$$ |
+| 5 | $$G_n^{(r)} = G_0 + nM S(r)$$ | Generic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M S(r)} \right\rfloor + 1$$ |
+| 6 | $$G_n^{(r)} = G_0 + nM S(r,n)$$ | Generic RNK and level scaling | $$\text{No general closed-form inverse; depends on }S(r,n)$$ |
+| 7 | $$G_n^{(r)} = G_0 + nM(r + 1)^p$$ | Polynomial RNK scaling, where $p>0$ | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^p} \right\rfloor + 1$$ |
+| 8 | $$G_n^{(r)} = G_0 + nM(r + 1)^2$$ | Quadratic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^2} \right\rfloor + 1$$ |
+| 9 | $$G_n^{(r)} = G_0 + nM(r + 1)^3$$ | Cubic RNK scaling | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M(r+1)^3} \right\rfloor + 1$$ |
+| 10 | $$G_n^{(r)} = G_0 + nM a^r$$ | Compound or exponential RNK growth, where $a>1$ | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{Ma^r} \right\rfloor + 1$$ |
+| 11 | $$G_n^{(r)} = G_0 + nM f(r)$$ | Custom RNK growth | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M f(r)} \right\rfloor + 1$$ |
+| 12 | $$M_r = M f(r)$$<br>$$G_n^{(r)} = G_0 + nM_r$$ | RNK changes the increment itself | $$L(XP,r) = \left\lfloor \frac{XP-G_0}{M_r} \right\rfloor + 1$$ |
+| 13 | $$G_n^{(r)} = G_0 f(r) + nM f(r)$$ | RNK changes both initial XP and growth | $$L(XP,r) = \left\lfloor \frac{XP/f(r)-G_0}{M} \right\rfloor + 1$$ |
+| 14 | $$G_n^{(r)} = G_0 + M[n^{r+1}]$$ | RNK and level exponential growth | $$L(XP,r) = \left\lfloor \left(\frac{XP-G_0}{M}\right)^{1/(r+1)} \right\rfloor + 1$$ |
+| 15 | $$G_n^{(r)} = G_0 + MnS(r,n)$$ | RNK affects the curve, not just the scale | $$\text{No general closed-form inverse; depends on }S(r,n)$$ |
 
 
-**Cumulative XP to RNK 10, Level 100 (Old levelling system)**
+**Level-100 Transition Cost Across RNKs**
 
-The cumulative XP formula for reaching level `n` at RNK `R` is:
-
-$$
-XP_{\text{total}}(R,n) = \sum_{r=0}^{R-1} G_{100}^{(r)} + G_n^{(R)}
-$$
-
-For reaching Level 100 at the target RNK, this becomes:
+This comparison sums only the cost of the final transition (level 99 to 100)
+at each RNK. It is not the cumulative XP required to complete every level.
 
 $$
-XP_{\text{total}}(R,100) = \sum_{r=0}^{R} G_{100}^{(r)}
+XP_{\text{last-step}} = \sum_{r=0}^{10} G_{99}^{(r)}
 $$
 
 For the exponential entire-requirement formula, the Level 100 requirement at
 RNK `r` is:
 
 $$
-G_{100}^{(r)} = 2^r[180 + (100 - 1)(255)] = 25{,}425 \cdot 2^r
+G_{99}^{(r)} = 2^r[180 + 99(255)] = 25{,}425 \cdot 2^r
 $$
 
-Because overall XP remains cumulative, reaching RNK 10, Level 100 includes
-the completed Level 100 requirements for RNK 0 through RNK 10:
+Summing this single transition across RNKs 0 through 10 gives:
 
 $$
 \begin{aligned}
-XP_{\text{total}} &= \sum_{r=0}^{10} 25{,}425 \cdot 2^r \\
+XP_{\text{last-step}} &= \sum_{r=0}^{10} 25{,}425 \cdot 2^r \\
 &= 25{,}425(2^{11} - 1) \\
 &= 52{,}044{,}975 \text{ XP}
 \end{aligned}
