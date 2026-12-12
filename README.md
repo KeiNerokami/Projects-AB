@@ -1,13 +1,20 @@
 # Projects-AB
 **JustBored v2.0**
 
+<div align="center">
+  <img src="projects/project-AD/resource/jb/justbored.svg" width="100%" />
+</div>
+<p align="center"><sub>Pronnouced as JBV2 but you can call it whatever, i'm <strong>Just Bored</strong>.</sub></p>
+
 [![GitHub](https://img.shields.io/badge/GitHub-KeiNerokami-black?style=for-the-badge&logo=github)](https://github.com/KeiNerokami)
 [![Email](https://img.shields.io/badge/Email-ReiMe-red?style=for-the-badge&logo=gmail)](mailto:unknown.bit.609@gmail.com)
 
-## Overview
-This repository is a personal directive for projects that I should and must build.
+### Overview
+This repository is a personal repository for projects that I should and must build, or leave behind for me not to mind.
 
-It exists as a space for creating systems, experiments, tools, and concepts related to technology, development, and problem-solving. Its purpose is to turn thought, boredom, curiosity, and ideas into actual working projects.
+It exists as a space for creating systems, experiments, tools, and concepts related to technology, development, and solutions. Its purpose is to turn thought, boredom, curiosity, and ideas into actual working projects, that would find its usefulness overtime <sub>or uselessness overtime</sub>.
+
+The project is structured in a way, that the recent projects are placed in any folder but respectively. Projects placed here are usually unfinished or is placed to make visibility and reachability possible.
 
 ## Main Build Categories
 Projects in this repository may relate to:
@@ -43,13 +50,15 @@ Some may be:
 - incomplete
 - experimental
 - actively maintained
+- actively adandoned
 - abandoned for later continuation
-- rebuilt in improved versions over time
+- rebuilt in improved versions over time (probably)
 
-## Closing Note
-This repository is personal in direction and flexible in structure.  
+
+> [!NOTE] 
+> This repository is personal in direction and flexible in structure.  
 Its contents may change as new ideas, goals, and interests develop.
 
-## Author
-This project is Created and maintained by **KeiNerokami**.
+
+<center>This project is Created and Maintained by <strong>KeiNerokami</strong>.</center>
 
