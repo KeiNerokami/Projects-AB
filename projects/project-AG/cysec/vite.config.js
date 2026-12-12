@@ -1,9 +1,12 @@
 const { defineConfig } = require('vite');
+const { loadConfig } = require('./src/config');
+
+const config = loadConfig();
 
 module.exports = defineConfig({
   server: {
     proxy: {
-      '/api': 'http://127.0.0.1:3000'
+      '/api': `http://${config.host}:${config.port}`
     }
   }
 });

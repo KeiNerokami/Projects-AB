@@ -9,9 +9,10 @@ const { createApp } = require('../src/server');
 
 const tempDir = mkdtempSync(path.join(os.tmpdir(), 'g2-auth-'));
 const db = createMeshDb(path.join(tempDir, 'sec.db'));
+const hasher = new AtomicHasher();
 const app = createApp({
   db,
-  passwordHasher: new AtomicHasher()
+  passwordHasher: hasher
 });
 let server;
 let baseUrl;
@@ -45,6 +46,22 @@ test('reports API health', async () => {
   assert.deepEqual(await response.json(), { status: 'ready' });
 });
 
+test('applies the configured browser origin allowlist', async () => {
+  const allowed = await fetch(`${baseUrl}/api/health`, {
+    method: 'OPTIONS',
+    headers: { origin: 'http://localhost:5173' }
+  });
+  const denied = await fetch(`${baseUrl}/api/health`, {
+    method: 'OPTIONS',
+    headers: { origin: 'http://example.test' }
+  });
+
+  assert.equal(allowed.status, 204);
+  assert.equal(allowed.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  assert.equal(denied.status, 403);
+  assert.equal(denied.headers.get('access-control-allow-origin'), null);
+});
+
 test('registers a user without returning or storing the raw password', async () => {
   const password = 'correct horse battery staple';
   const response = await postJson('/api/auth/register', { user: 'student1@sti.edu.ph', password });
@@ -53,9 +70,13 @@ test('registers a user without returning or storing the raw password', async () 
   assert.equal(response.status, 201);
   assert.equal(body.user.User, 'student1@sti.edu.ph');
   assert.equal(Object.hasOwn(body.user, 'hash'), false);
+  assert.equal(Object.hasOwn(body.user, 'privateHash'), false);
 
   const stored = db.findByUser('student1@sti.edu.ph');
   assert.match(stored.hash, /^\$argon2id\$/);
+  assert.match(stored.privateHash, /^\$argon2id\$/);
+  assert.notEqual(stored.privateHash, stored.hash);
+  assert.equal(await hasher.verify(stored.privateHash, stored.hash), true);
   assert.notEqual(stored.hash, password);
 });
 

@@ -4,8 +4,10 @@ const hasher = require('./security/hash');
 const { createPasswordAuth } = require('./security/auth');
 const { createRegistrationHandler } = require('./security/register');
 const { createMeshDb } = require('./database/meshdb');
+const { loadConfig } = require('./config');
+const { createAutoRoller } = require('./autoRoller');
 
-function createApp({ db, passwordHasher = hasher }) {
+function createApp({ db, passwordHasher = hasher, allowedSite = ['localhost', '127.0.0.1'] }) {
   const app = express();
   const requirePassword = createPasswordAuth({ db, hasher: passwordHasher });
   const registerUser = createRegistrationHandler({ db, hasher: passwordHasher });
@@ -17,6 +19,25 @@ function createApp({ db, passwordHasher = hasher }) {
     message: { error: 'Too many registration attempts. Try again later.' }
   });
   app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    const origin = req.get('origin');
+    let allowed = !origin;
+    if (origin) {
+      try {
+        allowed = allowedSite.includes(new URL(origin).hostname);
+      } catch {
+        allowed = false;
+      }
+    }
+    if (allowed && origin) {
+      res.set('Access-Control-Allow-Origin', origin);
+      res.vary('Origin');
+      res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.set('Access-Control-Allow-Headers', 'Content-Type');
+    }
+    if (req.method === 'OPTIONS') return res.sendStatus(allowed ? 204 : 403);
+    return next();
+  });
   app.use(express.json({ limit: '4kb', strict: true }));
 
   app.use('/api/auth/login', rateLimit({
@@ -52,31 +73,47 @@ function createApp({ db, passwordHasher = hasher }) {
   return app;
 }
 
-function start() {
-  const port = Number(process.env.PORT || 3000);
-  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-    throw new Error('PORT must be an integer from 1 to 65535.');
-  }
-
-  const db = createMeshDb(process.env.SEC_DB_PATH);
-  const app = createApp({ db });
-  const server = app.listen(port, process.env.HOST || '127.0.0.1', () => {
-    console.log(`G2 password API listening on ${server.address().address}:${port}`);
+async function start({ databaseOptions = {} } = {}) {
+  const config = loadConfig();
+  const db = createMeshDb(config.database, databaseOptions);
+  await db.ready;
+  const roller = createAutoRoller({ meshdb: db });
+  roller.start();
+  const app = createApp({ db, allowedSite: config.allowedSite });
+  const server = app.listen(config.port, config.host, () => {
+    console.log(`Cysec API listening on ${server.address().address}:${config.port}`);
   });
 
-  function shutdown() {
-    server.close(() => {
-      db.close();
-      process.exit(0);
+  let stopping = false;
+  async function shutdown() {
+    if (stopping) return;
+    stopping = true;
+    await roller.stop();
+    server.close(async error => {
+      if (error) {
+        console.error('HTTP server shutdown failed:', { name: error.name, code: error.code });
+        process.exitCode = 1;
+      }
+      try {
+        await db.close();
+      } catch (closeError) {
+        console.error('Database shutdown failed:', { name: closeError.name, code: closeError.code });
+        process.exitCode = 1;
+      }
+      process.exit();
     });
   }
 
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);
+  return { app, db, server, roller };
 }
 
 if (require.main === module) {
-  start();
+  start().catch(error => {
+    console.error('Cysec startup failed:', { name: error.name, code: error.code });
+    process.exitCode = 1;
+  });
 }
 
 module.exports = { createApp, start };

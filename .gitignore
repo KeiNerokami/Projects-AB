@@ -36,3 +36,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Misc
+LICENSE-OLD*
+.tmp

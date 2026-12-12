@@ -1,0 +1,94 @@
+# HTTP listener port. Default: 65532.
+port: 65532
+
+# HTTP bind host. Default: localhost.
+host: localhost
+
+# Hostnames allowed by the application CORS policy. Each entry is a hostname,
+# not an origin. Default: localhost and 127.0.0.1.
+allowedSite:
+  - localhost
+  - 127.0.0.1
+
+database:
+  # ALLOWED: Select exactly one database implementation.
+  # Supported values: sqlite, mariadb, postgresql, mssql, redis, mongo,
+  # turso, d1, neon, supab. Default: sqlite.
+  type: sqlite
+
+  # if your database selection is sqlite: SQLite database file path.
+  sqlite:
+    dbpath: ./data/cysec.db
+
+  # if your database selection is mariadb: MariaDB/MySQL server settings.
+  mariadb:
+    host: localhost
+    port: 3306
+    user: cysec
+    # Replace with a real credential only in ignored config.yaml.
+    password: ""
+    database: cysec
+
+  # if your database selection is postgresql: PostgreSQL server settings.
+  postgresql:
+    host: localhost
+    port: 5432
+    user: cysec
+    # Replace with a real credential only in ignored config.yaml.
+    password: ""
+    database: cysec
+    # Use true only when TLS should be required.
+    ssl: false
+
+  # if your database selection is mssql: Microsoft SQL Server settings.
+  mssql:
+    host: localhost
+    port: 1433
+    user: cysec
+    # Replace with a real credential only in ignored config.yaml.
+    password: ""
+    database: cysec
+    # Use TLS encryption for the SQL Server connection.
+    encrypt: true
+
+  # if your database selection is redis: Redis connection and database settings.
+  redis:
+    url: redis://localhost:6379
+    # Replace with a real credential only in ignored config.yaml.
+    password: ""
+    # Redis logical database number.
+    database: 0
+    # Enable TLS for a TLS-protected Redis endpoint.
+    tls: false
+
+  # if your database selection is mongo: MongoDB connection and database settings.
+  mongo:
+    url: mongodb://localhost:27017
+    database: cysec
+
+  # if your database selection is turso: Turso/libSQL endpoint settings.
+  turso:
+    url: ""
+    # Replace with a real token only in ignored config.yaml.
+    authToken: ""
+
+  # if your database selection is d1: Cloudflare D1 identifiers.
+  # Use the runtime D1 binding; accountId, databaseId, and apiToken do not
+  # create or replace that binding.
+  d1:
+    accountId: ""
+    databaseId: ""
+    # Replace with a real credential only in ignored config.yaml.
+    apiToken: ""
+
+  # if your database selection is neon: Neon serverless PostgreSQL connection settings.
+  neon:
+    connectionString: ""
+
+  # if your database selection is supab: Supabase endpoint and key settings.
+  supab:
+    url: ""
+    # Public client key; replace only in ignored config.yaml.
+    anonKey: ""
+    # Server-only secret; replace only in ignored config.yaml. Never expose it.
+    serviceRoleKey: ""

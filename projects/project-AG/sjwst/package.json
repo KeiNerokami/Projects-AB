@@ -1,0 +1,25 @@
+{
+  "name": "sjwst",
+  "version": "0.0.1",
+  "description": "Per-session proofs and short-lived Ed25519 tokens",
+  "keywords": [
+    "jwt"
+  ],
+  "homepage": "https://github.com/KeiNerokami/Projects-AB#readme",
+  "bugs": {
+    "url": "https://github.com/KeiNerokami/Projects-AB/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KeiNerokami/Projects-AB.git"
+  },
+  "author": "KeiNerokami",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

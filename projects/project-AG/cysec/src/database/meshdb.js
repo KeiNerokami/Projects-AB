@@ -1,67 +1,162 @@
-const fs = require('node:fs');
 const path = require('node:path');
-const Database = require('better-sqlite3');
-const { DatabaseIntegrityError, validateUserRow } = require('./checker');
+const { DATABASE_TYPES } = require('../config');
+const { normalizeError } = require('./dblib/common');
 
-const DEFAULT_DATABASE_PATH = path.join(__dirname, 'db', 'sec.db');
+const DEFAULT_DATABASE_PATH = path.resolve(__dirname, 'db', 'sec.db');
 
-function createMeshDb(databasePath = DEFAULT_DATABASE_PATH) {
-  const databaseDirectory = path.dirname(databasePath);
-  fs.mkdirSync(databaseDirectory, { recursive: true, mode: 0o700 });
-  if (path.resolve(databasePath) === path.resolve(DEFAULT_DATABASE_PATH)) {
-    fs.chmodSync(databaseDirectory, 0o700);
-  }
-
-  const database = new Database(databasePath);
+function loadDriver(type, configuration, options) {
+  if (!DATABASE_TYPES.includes(type)) throw new Error(`Unsupported database type: ${type}.`);
+  const modulePath = path.join(__dirname, 'dblib', `${type}.js`);
   try {
-    fs.chmodSync(databasePath, 0o600);
+    const driverModule = require(modulePath);
+    return driverModule.createDriver(configuration, options);
   } catch (error) {
-    database.close();
+    if (error.code === 'MODULE_NOT_FOUND') {
+      const unavailable = new Error(`The ${type} driver or its package is unavailable.`);
+      unavailable.code = 'DRIVER_UNAVAILABLE';
+      throw unavailable;
+    }
     throw error;
   }
+}
 
-  database.pragma('journal_mode = WAL');
-  database.pragma('foreign_keys = ON');
+function createManagedMeshDb(configuration, options = {}) {
+  let current = null;
+  let closed = false;
+  let transition = null;
+  let activeOperations = new Map();
+  const ready = Promise.resolve().then(async () => {
+    const driver = await loadDriver(configuration.type, configuration, options);
+    if (await driver.healthCheck() !== true) {
+      await driver.close();
+      const error = new Error(`The ${configuration.type} database health check failed.`);
+      error.code = 'DATABASE_HEALTH_CHECK_FAILED';
+      throw error;
+    }
+    current = driver;
+    managed.configFingerprint = JSON.stringify(configuration);
+  });
 
-  const integrity = database.pragma('quick_check', { simple: true });
-  if (integrity !== 'ok') {
-    database.close();
-    throw new DatabaseIntegrityError('SQLite integrity check failed.');
+  function invoke(method, args) {
+    return ready.then(async () => {
+      if (closed || !current) throw new Error('Database is not available.');
+      const selectedDriver = current;
+      const operationCount = activeOperations.get(selectedDriver) || 0;
+      activeOperations.set(selectedDriver, operationCount + 1);
+      try {
+        if (typeof selectedDriver[method] !== 'function') {
+          throw new Error(`Database driver does not implement ${method}.`);
+        }
+        return await selectedDriver[method](...args);
+      } catch (error) {
+        throw normalizeError(error);
+      } finally {
+        const remaining = (activeOperations.get(selectedDriver) || 1) - 1;
+        if (remaining === 0) {
+          activeOperations.delete(selectedDriver);
+          const waiters = drainWaiters.get(selectedDriver) || [];
+          drainWaiters.delete(selectedDriver);
+          for (const resolve of waiters) resolve();
+        } else {
+          activeOperations.set(selectedDriver, remaining);
+        }
+      }
+    });
   }
 
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS "User" (
-      "Id" INTEGER PRIMARY KEY,
-      "User" TEXT NOT NULL COLLATE NOCASE UNIQUE,
-      "hash" TEXT NOT NULL CHECK ("hash" LIKE '$argon2id$%'),
-      "createdon" TEXT NOT NULL
-    )
-  `);
+  const drainWaiters = new Map();
+  async function drain(driver) {
+    if (!activeOperations.has(driver)) return;
+    await new Promise(resolve => {
+      const waiters = drainWaiters.get(driver) || [];
+      waiters.push(resolve);
+      drainWaiters.set(driver, waiters);
+    });
+  }
 
-  const findByUser = database.prepare(
-    'SELECT "Id", "User", "hash", "createdon" FROM "User" WHERE "User" = ?'
-  );
-  const insertUser = database.prepare(
-    'INSERT INTO "User" ("User", "hash", "createdon") VALUES (?, ?, ?)'
-  );
-  const findById = database.prepare(
-    'SELECT "Id", "User", "hash", "createdon" FROM "User" WHERE "Id" = ?'
-  );
-
-  return {
-    createUser(user, hash) {
-      const createdon = new Date().toISOString();
-      const result = insertUser.run(user, hash, createdon);
-      return validateUserRow(findById.get(Number(result.lastInsertRowid)));
+  const managed = {
+    type: configuration.type,
+    ready,
+    get currentType() { return current?.type || null; },
+    configFingerprint: null,
+    createUser: (...args) => invoke('createUser', args),
+    findByUser: (...args) => invoke('findByUser', args),
+    query: (...args) => invoke('query', args),
+    read: (...args) => invoke('read', args),
+    write: (...args) => invoke('write', args),
+    transaction: (...args) => invoke('transaction', args),
+    async switchTo(nextConfiguration, nextOptions = options) {
+      await ready;
+      if (closed) throw new Error('Database is closed.');
+      if (transition) throw new Error('A database transition is already in progress.');
+      transition = (async () => {
+        let candidate;
+        try {
+          candidate = await loadDriver(nextConfiguration.type, nextConfiguration, nextOptions);
+          if (await candidate.healthCheck() !== true) {
+            throw new Error(`The ${nextConfiguration.type} database health check failed.`);
+          }
+        } catch (error) {
+          if (candidate) {
+            await Promise.resolve().then(() => candidate.close()).catch(closeError => {
+              console.error('Unselected database cleanup failed:', {
+                name: closeError.name,
+                code: closeError.code
+              });
+            });
+          }
+          const transitionError = new Error(
+            `Unable to initialize or health-check the ${nextConfiguration.type} database.`
+          );
+          transitionError.code = 'DATABASE_TRANSITION_FAILED';
+          throw transitionError;
+        }
+        const previous = current;
+        current = candidate;
+        managed.type = nextConfiguration.type;
+        managed.configFingerprint = JSON.stringify(nextConfiguration);
+        if (previous) {
+          await drain(previous);
+          try {
+            await previous.close();
+          } catch (error) {
+            console.error('Previous database close failed after transition:', {
+              name: error.name,
+              code: error.code
+            });
+          }
+        }
+      })();
+      try {
+        await transition;
+      } finally {
+        transition = null;
+      }
     },
-    findByUser(user) {
-      const row = findByUser.get(user);
-      return row ? validateUserRow(row) : null;
-    },
-    close() {
-      database.close();
+    async close() {
+      await ready;
+      if (transition) await transition;
+      if (closed) return;
+      closed = true;
+      const driver = current;
+      current = null;
+      if (driver) {
+        await drain(driver);
+        await driver.close();
+      }
     }
   };
+  return managed;
+}
+
+function createMeshDb(databasePathOrConfiguration = DEFAULT_DATABASE_PATH, options = {}) {
+  if (typeof databasePathOrConfiguration === 'string') {
+    return loadDriver('sqlite', { dbpath: databasePathOrConfiguration }, options);
+  }
+  if (!databasePathOrConfiguration || typeof databasePathOrConfiguration !== 'object') {
+    throw new TypeError('A database path or database configuration is required.');
+  }
+  return createManagedMeshDb(databasePathOrConfiguration, options);
 }
 
 module.exports = { createMeshDb, DEFAULT_DATABASE_PATH };

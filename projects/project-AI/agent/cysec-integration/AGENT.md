@@ -1,25 +1,28 @@
-## Integrating Cysec (G2) registration into another project
+## Integrating Cysec registration into another project
 
-"Cysec" (package name) and "G2" (folder name) are the same project: an
-Argon2id password-registration API. This file is a prompt plus a reference
-contract for a coding agent working inside **another group's repository**.
+Cysec is this Argon2id password-registration project, located at
+`projects/project-AG/cysec` in the Projects-AB repository. This file is a
+prompt plus a reference contract for a coding agent working inside **another
+repository**.
 
-The agent's working directory is the target repository, so it cannot see G2's
-files unless you give it access. Do one of these before running the prompt:
+The agent's working directory is the target repository, so it cannot see this
+project's files unless you give it access. Do one of these before running the
+prompt:
 
-- Copy the repo cysec somewhere readable (e.g. `../cysec` or `vendor/cysec-ref/`)
+- Copy this project somewhere readable (e.g. `../cysec` or `vendor/cysec-ref/`)
   and replace `<CYSEC_PATH>` in the prompt with that path, **or**
 - Paste this whole file. The "Reference contract" section below is written to
   be enough on its own.
 
-Never copy G2's `node_modules/`, `src/database/db/sec.db*`, or any real
-database into the target.
+Never copy this project's `node_modules/`, `src/database/db/sec.db*`, or any
+real database into the target.
 
 ## Prompt
 
-Integrate G2's Argon2id registration flow into the application in the current
-working directory. G2's source, if available, is at `<CYSEC_PATH>`; otherwise use
-the "Reference contract" below as the specification.
+Integrate Cysec's Argon2id registration flow into the application in the
+current working directory. Cysec's source, if available, is at
+`<CYSEC_PATH>`; otherwise use the "Reference contract" below as the
+specification.
 
 1. **Inspect first.** Check the git working-tree status, language/framework,
    registration and login routes, user model, database layer, migration tool,
@@ -34,10 +37,10 @@ the "Reference contract" below as the specification.
    - a **registration handler** exposing `POST /api/auth/register` through the
      target's own routing and dependency-injection patterns.
 
-   Do not copy G2's Express/SQLite wiring (`server.js`, `meshdb.js`) into a
-   target that uses something else. If the target is not Node.js, use that
-   language's maintained Argon2id library and keep the same parameters and
-   behavior.
+   Do not copy Cysec's Express/SQLite wiring (`src/server.js`,
+   `src/database/meshdb.js`) into a target that uses something else. If the
+   target is not Node.js, use that language's maintained Argon2id library and
+   keep the same parameters and behavior.
 3. **Map to the existing user store.** Reuse the target's user table/model.
    Map the submitted username to its identity column and the encoded Argon2id
    string to its credential column. Add a migration only if no suitable
@@ -45,7 +48,7 @@ the "Reference contract" below as the specification.
    Never rewrite or migrate existing credentials.
 4. **Keep behavior consistent** with the target for duplicate accounts,
    validation errors, generic error responses, and rate limiting. Where the
-   target has no policy, use G2's values from the contract.
+   target has no policy, use Cysec's values from the contract.
 5. **Leave login/session alone.** Registration must not create a session,
    cookie, or token unless the target already specifies that. Return only
    public user fields.
@@ -83,7 +86,7 @@ the "Reference contract" below as the specification.
 | Rate limited | 429 | `{ "error": "Too many registration attempts. Try again later." }` |
 | Anything else | 500 | `{ "error": "Internal server error." }` (log only error name/code, never the body) |
 
-G2 also keeps `POST /api/users` as a compatibility alias. **Do not add it to
+Cysec also keeps `POST /api/users` as a compatibility alias. **Do not add it to
 the target** unless the target already needs it.
 
 ### Validation
@@ -132,7 +135,7 @@ CREATE TABLE IF NOT EXISTS "User" (
 
 ### Rate limiting
 
-Registration: 5 requests per 60 seconds per client. G2 uses an in-memory
+Registration: 5 requests per 60 seconds per client. Cysec uses an in-memory
 counter, which is per-process; a multi-instance target needs a shared store.
 Only trust proxy headers for the exact number of real proxy hops in front of
 the app. Never trust forwarded headers blindly.
@@ -169,9 +172,9 @@ function createRegistrationHandler({ db, hasher }) {
 `publicUser` must be an allowlist (copy only `Id`, `User`, `createdon`), not a
 "delete the hash" blocklist, so a future column can never leak.
 
-### G2's login (only relevant if the target has no login)
+### Cysec's login (only relevant if the target has no login)
 
-G2 verifies the password and returns the public user fields. It issues **no
+Cysec verifies the password and returns the public user fields. It issues **no
 session or token**. To avoid revealing which usernames exist, it verifies
 against a precomputed dummy hash when the user is not found and returns the
 same 401 `Invalid user or password.` for both cases. If the target already has

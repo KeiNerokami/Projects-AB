@@ -1,4 +1,4 @@
-Nero Ordion Proprietary Licence v1.5
+Nero Unified Licence Agreement (NULA) v1.6
 
 Copyright (c) 2026 Nero. All rights reserved.
 
@@ -14,7 +14,23 @@ The following actions are strictly prohibited without prior written permission f
 6. Publicly reposting the source code or modified versions of it on repositories, websites, forums, or other platforms;
 7. Using the Software or its source code for training machine learning or artificial intelligence systems.
 
-If written permission is granted for reuse, redistribution, or modification, visible and appropriate credit to the original author, Nero, must be included in all copies and substantial portions of the Software.
+Notwithstanding items 1, 2, and 6 above, the copyright holder grants written permission, through this license, to integrate the Software into your own project, under the following conditions:
+
+a. The integration is carried out through the agentic prompts provided by the copyright holder in this repository (the "Integration Prompts"), whether performed by you or by an AI coding agent acting at your direction;
+
+b. Only the portions of the Software necessary for the integration are copied, and they are modified only as far as the integration requires, such as paths, names, and configuration;
+
+c. All copyright, authorship, attribution, and license notices remain intact, a copy of this license accompanies the integrated portions, and visible credit to Nero is included;
+
+d. The integrated portions are used solely within your project and solely for personal, private, and non-commercial purposes;
+
+e. Your project may be published, but the Software, in whole or in part, may not be published or redistributed on its own, as a standalone repository or package, except through a fork permitted below.
+
+Notwithstanding items 2 and 6 above, you may fork this repository using the fork feature of the platform hosting it, provided that all copyright, authorship, attribution, and license notices remain intact, the fork remains under this license, and the Software is not modified beyond what the integration permission above allows.
+
+Item 7 does not prohibit an AI coding agent from reading, processing, or writing the Software at your direction during an integration permitted above, provided the Software is not used to train, fine-tune, or improve any machine learning or artificial intelligence system.
+
+If written permission is granted for reuse, redistribution, or modification beyond the above, visible and appropriate credit to the original author, Nero, must be included in all copies and substantial portions of the Software.
 
 Any violation of these terms automatically and immediately terminates all rights granted under this license.
 
