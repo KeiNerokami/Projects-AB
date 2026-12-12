@@ -1,6 +1,16 @@
 # Project-AE
 JustBored v2.0
 
+<center>I Just Made Something 
+
+<p align="center"><sub>These are rants, not real mathematics</sub.></p>
+
+[![GitHub](https://img.shields.io/badge/GitHub-KeiNerokami-black?style=for-the-badge&logo=github)](https://github.com/KeiNerokami)
+[![Email](https://img.shields.io/badge/Email-ReiMe-red?style=for-the-badge&logo=gmail)](mailto:unknown.bit.609@gmail.com)
+
+</center>
+
+
 ## Progression Formula References
 
 These Markdown files document and validate the XP progression system used by
