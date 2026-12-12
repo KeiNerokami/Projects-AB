@@ -25,7 +25,7 @@ database:
     host: localhost
     port: 3306
     user: cysec
-    # Replace with a real credential only in ignored config.yaml.
+    # Replace with a real credential only in ignored .env.
     password: ""
     database: cysec
 
@@ -34,7 +34,7 @@ database:
     host: localhost
     port: 5432
     user: cysec
-    # Replace with a real credential only in ignored config.yaml.
+    # Replace with a real credential only in ignored .env.
     password: ""
     database: cysec
     # Use true only when TLS should be required.
@@ -45,7 +45,7 @@ database:
     host: localhost
     port: 1433
     user: cysec
-    # Replace with a real credential only in ignored config.yaml.
+    # Replace with a real credential only in ignored .env.
     password: ""
     database: cysec
     # Use TLS encryption for the SQL Server connection.
@@ -54,7 +54,7 @@ database:
   # if your database selection is redis: Redis connection and database settings.
   redis:
     url: redis://localhost:6379
-    # Replace with a real credential only in ignored config.yaml.
+    # Replace with a real credential only in ignored .env.
     password: ""
     # Redis logical database number.
     database: 0
@@ -69,7 +69,7 @@ database:
   # if your database selection is turso: Turso/libSQL endpoint settings.
   turso:
     url: ""
-    # Replace with a real token only in ignored config.yaml.
+    # Replace with a real token only in ignored .env.
     authToken: ""
 
   # if your database selection is d1: Cloudflare D1 identifiers.
@@ -78,7 +78,7 @@ database:
   d1:
     accountId: ""
     databaseId: ""
-    # Replace with a real credential only in ignored config.yaml.
+    # Replace with a real credential only in ignored .env.
     apiToken: ""
 
   # if your database selection is neon: Neon serverless PostgreSQL connection settings.
@@ -88,7 +88,7 @@ database:
   # if your database selection is supab: Supabase endpoint and key settings.
   supab:
     url: ""
-    # Public client key; replace only in ignored config.yaml.
+    # Public client key; replace only in ignored .env.
     anonKey: ""
-    # Server-only secret; replace only in ignored config.yaml. Never expose it.
+    # Server-only secret; replace only in ignored .env. Never expose it.
     serviceRoleKey: ""

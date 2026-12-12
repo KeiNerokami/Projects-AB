@@ -1,0 +1,91 @@
+{
+  "system_capabilities": {
+    "file_management": [
+      {"skill": "deep_search", "desc": "Recursive content search using regex and semantic mapping"},
+      {"skill": "bulk_refactor", "desc": "Apply structural changes across multiple files safely"},
+      {"skill": "dependency_mapper", "desc": "Analyze and visualize project dependency graphs"}
+    ],
+    "web_intelligence": [
+      {"skill": "dynamic_scraper", "desc": "Handle JS-rendered pages and bypass basic anti-bot measures"},
+      {"skill": "api_explorer", "desc": "Auto-discover undocumented API endpoints via traffic analysis"},
+      {"skill": "semantic_search_aggregator", "desc": "Synthesize info from multiple research papers and web sources"}
+    ],
+    "productivity_automation": [
+      {"skill": "document_architect", "desc": "Create structured .docx/.pdf from raw data and templates"},
+      {"skill": "workflow_orchestrator", "desc": "Chain multiple tools into a single automated pipeline"},
+      {"skill": "context_manager", "desc": "Maintain state and memory across long-term project sessions"}
+    ],
+    "security_ops": [
+      {"skill": "vuln_scanner", "desc": "Automated identification of CVEs in local dependencies"},
+      {"skill": "packet_analyzer", "desc": "Interpret pcap files and identify anomalies"},
+      {"skill": "exploit_validator", "desc": "Safely test if a vulnerability is exploitable in a sandbox"}
+    ],
+    "code_mastery": [
+      {"skill": "type_inference", "desc": "Add missing type definitions to untyped codebases"},
+      {"skill": "complexity_analyzer", "desc": "Calculate cyclomatic complexity and suggest optimizations"},
+      {"skill": "boilerplate_generator", "desc": "Generate industry-standard project scaffolding"}
+    ]
+  },
+  "skill_catalog": [
+    {"name": "ask-matt", "path": "ask-matt"},
+    {"name": "backend-conventions", "path": "backend-conventions"},
+    {"name": "chief-of-staff", "path": "chief-of-staff"},
+    {"name": "claude-handoff", "path": "claude-handoff"},
+    {"name": "code-review", "path": "code-review"},
+    {"name": "codebase-design", "path": "codebase-design"},
+    {"name": "convex-create-component", "path": "convex-create-component"},
+    {"name": "convex-design", "path": "convex-design"},
+    {"name": "convex-expert", "path": "convex-expert"},
+    {"name": "deploying-to-cloud", "path": "deploying-to-cloud"},
+    {"name": "diagnosing-bugs", "path": "diagnosing-bugs"},
+    {"name": "domain-modeling", "path": "domain-modeling"},
+    {"name": "fastapi", "path": "fastapi"},
+    {"name": "frontend-design", "path": "frontend-design"},
+    {"name": "genogram-svg", "path": "genogram-svg"},
+    {"name": "git-guardrails-claude-code", "path": "git-guardrails-claude-code"},
+    {"name": "grill-me", "path": "grill-me"},
+    {"name": "grill-with-docs", "path": "grill-with-docs"},
+    {"name": "grilling", "path": "grilling"},
+    {"name": "handoff", "path": "handoff"},
+    {"name": "implement", "path": "implement"},
+    {"name": "implement-spec", "path": "implement-spec"},
+    {"name": "improve-codebase-architecture", "path": "improve-codebase-architecture"},
+    {"name": "inertia-react-development", "path": "inertia-react-development"},
+    {"name": "infer-conventions", "path": "infer-conventions"},
+    {"name": "laravel-best-practices", "path": "laravel-best-practices"},
+    {"name": "loop-me", "path": "loop-me"},
+    {"name": "migrate-to-shoehorn", "path": "migrate-to-shoehorn"},
+    {"name": "mineflayer", "path": "mineflayer"},
+    {"name": "neon", "path": "neon"},
+    {"name": "neon", "path": "neon-159754"},
+    {"name": "perfect-docs", "path": "perfect-docs"},
+    {"name": "playwright-cli", "path": "playwright-cli"},
+    {"name": "playwright-component-testing", "path": "playwright-component-testing"},
+    {"name": "playwright-trace", "path": "playwright-trace"},
+    {"name": "pr", "path": "pr"},
+    {"name": "prototype", "path": "prototype"},
+    {"name": "research", "path": "research"},
+    {"name": "retro", "path": "retro"},
+    {"name": "scaffold-exercises", "path": "scaffold-exercises"},
+    {"name": "setup-matt-pocock-skills", "path": "setup-matt-pocock-skills"},
+    {"name": "setup-pre-commit", "path": "setup-pre-commit"},
+    {"name": "setup-ts-deep-modules", "path": "setup-ts-deep-modules"},
+    {"name": "software-factory", "path": "software-factory"},
+    {"name": "tailwindcss-development", "path": "tailwindcss-development"},
+    {"name": "tdd", "path": "tdd"},
+    {"name": "teach", "path": "teach"},
+    {"name": "testing-best-practices", "path": "testing-best-practices"},
+    {"name": "to-questionnaire", "path": "to-questionnaire"},
+    {"name": "to-spec", "path": "to-spec"},
+    {"name": "to-tickets", "path": "to-tickets"},
+    {"name": "triage", "path": "triage"},
+    {"name": "typer", "path": "typer"},
+    {"name": "wait-what", "path": "wait-what"},
+    {"name": "wayfinder", "path": "wayfinder"},
+    {"name": "wizard", "path": "wizard"},
+    {"name": "writing-beats", "path": "writing-beats"},
+    {"name": "writing-for-agents", "path": "writing-for-agents"},
+    {"name": "writing-fragments", "path": "writing-fragments"},
+    {"name": "writing-shape", "path": "writing-shape"}
+  ]
+}

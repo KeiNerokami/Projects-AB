@@ -29,16 +29,16 @@ npm run build
 npm start 
 ```
 
-Copy `config.example.yaml` to an `config.yaml` &mdash; create one if there isnt one &mdash; To customize the
-listener and database. The defaults are:
+Copy `.env.example` to `.env` to customize the listener and database.
+The defaults are:
 - port `65532` 
 - host `localhost`
 - database `SQLite` and its local database is at `./data/cysec.db`.
 
 > [!IMPORTANT]
-> Missing values will inherit existing values from `config.example.yaml`. Except the defined database of your choice.
-
-While `HOST`, `PORT`, and `SEC_DB_PATH` remain supported as environment overrides.
+> Missing values inherit from `config.example.yaml`. `.env` selects the database
+> and supplies provider-specific settings. The existing `HOST`, `PORT`, and
+> `SEC_DB_PATH` environment variables remain supported.
 
 
 > [!NOTE]
@@ -85,9 +85,10 @@ Drivers live under [`src/database/dblib/`](src/database/dblib/):
 - `neon.js`
 - `supab.js`
 
-Only the configured driver's package is loaded.
-The SQLite default uses the existing `better-sqlite3` dependency, while you install the
-selected provider package when choosing another driver or install all to for lazy runable:
+Only the configured driver's package is loaded at runtime. The SQLite default
+uses the existing `better-sqlite3` dependency. Provider packages are declared
+in `package.json`, and configuration values are parsed from `.env` by
+`dotenv`. The package table lists the provider package for each database type:
 
 | Type | Package |
 | --- | --- |
@@ -101,13 +102,14 @@ selected provider package when choosing another driver or install all to for laz
 | `neon` | `@neondatabase/serverless` |
 | `supab` | `@supabase/supabase-js` |
 
-The database changes in `config.yaml` are detected asynchronously. The service opens
+Database changes in `.env` are detected asynchronously. The service opens
 and health-checks the configured driver before switching, continues serving
 requests on the current driver while it prepares, drains in-flight operations,
 and then closes the old driver. A failed configution leaves the active driver
 unchanged.
 
-To add a driver, add its type and example options in [`config.example.yaml`](config.example.yaml).
+To add a driver, add its type and example options in
+[`config.example.yaml`](config.example.yaml) and [`.env.example`](.env.example).
 
 implement the common methods in `src/database/dblib/<type>.js`, register the
 type in `src/config.js`, implement its input checks in `src/database/secUnit.js`,

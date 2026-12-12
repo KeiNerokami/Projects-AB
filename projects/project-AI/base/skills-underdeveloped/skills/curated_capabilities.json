@@ -1,0 +1,29 @@
+{
+  "system_capabilities": {
+    "file_management": [
+      {"skill": "deep_search", "desc": "Recursive content search using regex and semantic mapping"},
+      {"skill": "bulk_refactor", "desc": "Apply structural changes across multiple files safely"},
+      {"skill": "dependency_mapper", "desc": "Analyze and visualize project dependency graphs"}
+    ],
+    "web_intelligence": [
+      {"skill": "dynamic_scraper", "desc": "Handle JS-rendered pages and bypass basic anti-bot measures"},
+      {"skill": "api_explorer", "desc": "Auto-discover undocumented API endpoints via traffic analysis"},
+      {"skill": "semantic_search_aggregator", "desc": "Synthesize info from multiple research papers and web sources"}
+    ],
+    "productivity_automation": [
+      {"skill": "document_architect", "desc": "Create structured .docx/.pdf from raw data and templates"},
+      {"skill": "workflow_orchestrator", "desc": "Chain multiple tools into a single automated pipeline"},
+      {"skill": "context_manager", "desc": "Maintain state and memory across long-term project sessions"}
+    ],
+    "security_ops": [
+      {"skill": "vuln_scanner", "desc": "Automated identification of CVEs in local dependencies"},
+      {"skill": "packet_analyzer", "desc": "Interpret pcap files and identify anomalies"},
+      {"skill": "exploit_validator", "desc": "Safely test if a vulnerability is exploitable in a sandbox"}
+    ],
+    "code_mastery": [
+      {"skill": "type_inference", "desc": "Add missing type definitions to untyped codebases"},
+      {"skill": "complexity_analyzer", "desc": "Calculate cyclomatic complexity and suggest optimizations"},
+      {"skill": "boilerplate_generator", "desc": "Generate industry-standard project scaffolding"}
+    ]
+  }
+}

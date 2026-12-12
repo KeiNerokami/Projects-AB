@@ -1,0 +1,3 @@
+interface:
+  display_name: "Genogram SVG"
+  short_description: "Create valid semantic family genograms"

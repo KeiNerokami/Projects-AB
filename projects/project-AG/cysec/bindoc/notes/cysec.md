@@ -45,14 +45,20 @@ the public hash. The public API returns neither hash.
 
 ## Configuration and database drivers
 
-Copy `config.example.yaml` to `config.yaml`; `config.yaml` is ignored by git and
-must contain no committed credentials. Missing settings inherit the example
-values. The listener defaults to port `65532` on `localhost`, with the
+Copy `.env.example` to `.env`; `.env` is ignored by git and must contain no
+committed credentials. `config.example.yaml` supplies committed defaults,
+while `.env` supplies selected database and listener overrides. The listener
+defaults to port `65532` on `localhost`, with the
 `localhost` and `127.0.0.1` hostnames allowed for browser CORS. Database
 configuration is under `database`; its default is SQLite at
 `./data/cysec.db`. Supported types are `sqlite`, `mariadb`, `postgresql`,
 `mssql`, `redis`, `mongo`, `turso`, `d1`, `neon`, and `supab`. See
-`config.example.yaml` for the provider-specific fields and defaults.
+`config.example.yaml` and `.env.example` for provider-specific fields and
+defaults.
+
+Configuration parsing uses `dotenv`; process environment variables take
+precedence over `.env` values. Provider packages are declared in
+`package.json`, but `meshdb.js` requires only the selected driver's module.
 
 Each `src/database/dblib/<type>.js` exports a `createDriver` factory. Drivers
 implement user lookup/creation, query/read/write, health checking, transactions
@@ -70,12 +76,13 @@ D1 batches use an array of `{ query, parameters }` operations rather than a
 callback transaction. Driver switching changes the active connection and does
 not copy data; prepare target data before changing configuration.
 
-`src/autoRoller.js` asynchronously polls configuration changes, prepares and
+`src/autoRoller.js` asynchronously polls `.env` changes, prepares and
 health-checks a candidate driver without interrupting the active one, switches
 atomically when ready, drains old in-flight calls, and closes the old driver.
 Initialization failures leave the active database serving requests.
 
-To add a provider, add its type and options to the example configuration,
+To add a provider, add its type and options to the example configuration and
+`.env.example`,
 create a `dblib/<type>.js` implementing the same driver methods, register the
 type in `src/config.js`, add provider-aware checks to `src/database/secUnit.js`,
 and document and test the adapter. Keep request data parameterized/structured

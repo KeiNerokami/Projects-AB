@@ -18,16 +18,14 @@ after(() => {
 });
 
 test('configuration inherits missing values from config.example.yaml', () => {
-  const configPath = path.join(tempDir, 'partial.yaml');
-  fs.writeFileSync(configPath, [
-    'database:',
-    '  type: postgresql',
-    '  postgresql:',
-    '    host: db.example.test',
+  const envPath = path.join(tempDir, 'partial.env');
+  fs.writeFileSync(envPath, [
+    'DATABASE_TYPE=postgresql',
+    'POSTGRESQL_HOST=db.example.test',
     ''
   ].join('\n'));
 
-  const config = loadConfig({ configPath });
+  const config = loadConfig({ envPath, processEnv: {} });
   assert.equal(config.port, 65532);
   assert.equal(config.host, 'localhost');
   assert.deepEqual(config.allowedSite, ['localhost', '127.0.0.1']);

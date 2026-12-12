@@ -1,0 +1,3 @@
+interface:
+  display_name: "Backend Patterns"
+  short_description: "Design maintainable backend APIs and data access"

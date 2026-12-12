@@ -1,3 +1,5 @@
-config.yaml
+.env
+.env.*
+!.env.example
 data/
 src/database/db/
