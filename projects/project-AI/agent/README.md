@@ -13,6 +13,7 @@ This directory consist of multiple agentic prompts that will help **you**, integ
 
 Just a heads up,
 > [!CAUTION]
-> This directory is to *provide* you a prompt. You should not trust any prompts online, as you may subjected to `Prompt Injection`   
+> This directory is to *provide* you a prompt. You should not trust any prompts online, as you might be subjected to `Prompt Injection`   
 > 
-> You are allowed to not trust the prompts in this directory, but i am a hundred perecent sure they are safe. As they are made by yours truly, with the intention to integrate my works in your project.
+> You are allowed to not trust the prompts in this directory, but run them in a lower Agentic permission otherwise run it as Manual Permission.
+> <br><sub>For Permission changes, Refer to </sub>

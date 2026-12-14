@@ -20,8 +20,6 @@ Give this file to your coding agent (for example GitHub Copilot agent mode in VS
 - Overwrite an existing configuration value without confirmation.
 - Touch files outside your project folder, push to git, or configure a database you did not select.
 
----
-
 ## 0. Operating rules (apply to every step, including sub-agents)
 
 1. **Ask before acting outside the project folder.** Anything that downloads, installs, or runs a system-level command (installers, package managers, global npm installs, PowerShell scripts) needs the user's explicit yes, one command at a time. Show the exact command first.
@@ -34,8 +32,33 @@ Give this file to your coding agent (for example GitHub Copilot agent mode in VS
 8. **Questions:** use your agent's interactive question feature (for example the in-chat question prompt in VS Code with GitHub Copilot) for checkbox and multiple-choice questions. If it is unavailable, ask in plain text with numbered options.
 9. **Sub-agents (optional):** you may delegate small, self-contained tasks (for example writing the front-end API client file). Sub-agents follow every rule in this section, and you must review their output before it is written.
 10. **Licence:** the `LICENSE` file in the repository is the authority. If anything in this prompt contradicts it, stop and tell the user.
+11. **Skills**: The skills used in integrtion are found in [base](../../base/skills/), these skills are a requirement for integration. The Table of skills are listed below: 
 
----
+**Skills to use**
+
+| Skill | When and how to use it |
+|---|---|
+| [`implement`](../../base/skills/implement/SKILL.md) | Use as the implementation workflow for the approved integration. Keep this prompt's approval gates and selected-service scope in force. |
+| [`tdd`](../../base/skills/tdd/SKILL.md) | Write focused tests for the selected service, database driver, configuration, and authentication behavior before or alongside implementation. |
+| [`backend-conventions`](../../base/skills/backend-conventions/SKILL.md) | Check backend organization and testing conventions. Its TypeScript-specific rules apply only when the target server uses TypeScript; otherwise follow the target project's conventions. |
+| [`wizard`](../../base/skills/wizard/SKILL.md) | Consult only when creating a repeatable helper for steps the user must perform manually, such as obtaining credentials. Do not create or run a setup script unless the user approves it. |
+| [`dependency-hygiene`](../../base/skills/dependency-hygiene/SKILL.md) | Use only as a reminder to keep dependencies intentional and inspect their impact. Its `pubspec`/Dart-specific requirements do not apply to this Node.js integration. |
+| [`frontend-design`](../../base/skills/frontend-design/SKILL.md) | Use when creating or substantially changing user-facing pages in the Vite host; skip for backend-only wiring. |
+| [`forms-and-input`](../../base/skills/forms-and-input/SKILL.md) | Consult only for login or registration form UX. Its Flutter APIs and Riverpod requirements do not apply to a web host; use the host's framework and conventions. |
+| [`navigation-and-routing`](../../base/skills/navigation-and-routing/SKILL.md) | Consult only if the target app uses Flutter/GoRouter. For Vite, use the existing web router and do not apply GoRouter instructions. |
+| [`ui-states-and-feedback`](../../base/skills/ui-states-and-feedback/SKILL.md) | Use its loading, empty, error, and retry principles for host requests when relevant. Its Flutter/Riverpod implementation details do not apply to Vite. |
+| [`accessibility-as-code`](../../base/skills/accessibility-as-code/SKILL.md) | Use accessibility principles for any host UI changes, translating them to semantic HTML and the target framework rather than adding Flutter-specific code. |
+| [`tailwindcss-development`](../../base/skills/tailwindcss-development/SKILL.md) | Use only if the existing host uses Tailwind CSS; do not introduce Tailwind solely for this integration. |
+| [`testing-strategy`](../../base/skills/testing-strategy/SKILL.md) | Use its principle of testing behavior at the cheapest effective layer. Its Flutter-specific commands and test infrastructure do not apply; use the target project's test runner. |
+| [`playwright-cli`](../../base/skills/playwright-cli/SKILL.md) | Use for browser checks of login, registration, and protected-page flows when Playwright is already available. Ask before adding tools or packages. |
+| [`diagnosing-bugs`](../../base/skills/diagnosing-bugs/SKILL.md) | Use when integration tests or runtime behavior fail unexpectedly; trace the failure before changing code. |
+| [`ci-pipeline-and-gates`](../../base/skills/ci-pipeline-and-gates/SKILL.md) | Consult only if CI changes are in scope. Its Flutter-specific commands do not apply to this Node.js integration. |
+| [`code-review`](../../base/skills/code-review/SKILL.md) | Use for a final review when its review workflow and required context are available; check the changes against this prompt and the target project's standards. |
+
+> Catalog of Curated Capabilities: [CC](../../base/skills/curated_capabilities.json)
+
+> Calalog of References: [CF](../../base/skills/capability-reference.json)
+
 
 ## 1. Source map
 
@@ -53,9 +76,9 @@ sjwst      : projects/project-AG/sjwst/    (the JWT service)
 licence    : LICENSE and NOTICE at the repository root
 ```
 
-After cloning, run `git ls-tree -r --name-only HEAD projects/project-AG` and compare it with the map above. If a path differs, report the difference to the user and ask how to proceed. Do not guess.
+Make sure to pick `cysec` and/or `sjwst` only. The rest of the files are unrelated to this integration are deleted except the required skills, which are placed in `~/.agents/skills` and the catalogue created in `~/.tmp/skills`. 
 
----
+After cloning, run `git ls-tree -r --name-only HEAD projects/project-AG` and compare it with the map above. If a path differs, report the difference to the user and ask how to proceed. Do not guess.
 
 ## 2. Preflight and consent
 
@@ -66,8 +89,6 @@ After cloning, run `git ls-tree -r --name-only HEAD projects/project-AG` and com
    > cysec and sjwst are licensed under the Nero Unified Licence Agreement (NULA). You may integrate them through this prompt for personal, private, non-commercial use, provided all copyright and licence notices stay intact, the LICENSE file is copied next to the integrated files, and visible credit to Nero is included. Commercial use needs Nero's written permission. Do you confirm this integration is non-commercial?
 
    If the user says it is commercial, stop and tell them to contact Nero (see the repository README) for written permission.
-
----
 
 ## 3. Tools
 
@@ -88,7 +109,6 @@ Check for `git` and Node.js. Install only what is missing, and only after the us
 
 Database-specific tools are handled in section 6, only for the databases the user selects.
 
----
 
 ## 4. Architecture (explain this to the user before writing any files)
 
@@ -107,8 +127,6 @@ Tell the user, in your own words:
 ├─ host/      front end (Vite). Nothing secret.
 └─ server/    API server. cysec/, sjwst/ (if chosen), config.yaml, .env, database.
 ```
-
----
 
 ## 5. Download from the repository
 
@@ -129,8 +147,6 @@ git -C .nero-src sparse-checkout add projects/project-AG/sjwst
 Tell the user the commit hash you resolved. Files at the repository root, including `LICENSE` and `NOTICE`, are included automatically.
 
 Then read, before writing anything: cysec's README and docs (if any), `config.example.yaml`, `.env.example`, `src/config.js`, `src/database/meshdb.js`, and each selected driver. For sjwst, read its README and entry files. Learn how they work from these files. Do not invent endpoints, protocols, or option names.
-
----
 
 ## 6. Questionnaire
 
@@ -162,8 +178,6 @@ Explain the difference before they choose:
 - **Cloud-hosted services** run elsewhere: `turso.js`, `d1.js`, `neon.js`, `supab.js`. They need an account, internet access, and credentials, and may have plan limits.
 
 Only the selected drivers are copied, installed, and configured.
-
----
 
 ## 7. Database playbooks
 
@@ -229,8 +243,6 @@ The PowerShell commands below are for **Windows only**. On macOS or Linux, do no
 
 If a vendor link has moved, search the vendor's official documentation. Do not use unofficial mirrors.
 
----
-
 ## 8. Configuration and secrets
 
 Two files, two purposes. Explain this to the user.
@@ -255,8 +267,6 @@ Procedure:
 3. Only the selected drivers are configured.
 4. With the user's permission, run a short connection test through the driver (connect, then close). Report success or failure without printing credentials. If it fails, explain the likely cause (service not running, wrong port, firewall, expired token) and help fix it without asking for secrets in chat.
 
----
-
 ## 9. Server integration
 
 1. Ask the user to approve a **file manifest** first: every file and folder you will create or modify, with paths. Existing files are shown as a diff and confirmed one by one.
@@ -269,8 +279,6 @@ Procedure:
 8. Add a credit line for Nero to the project README or a `NOTICE` file, and keep all copyright headers in copied files.
 
 Explain to the user what now lives on the server: the API, the database connection, the password handling, the config, and the secrets. None of it ships to the browser.
-
----
 
 ## 10. Host integration (Vite)
 
@@ -287,8 +295,6 @@ Explain to the user what now lives on the server: the API, the database connecti
 5. If sjwst was selected, follow its documented client flow for sending and refreshing tokens. Explain where tokens are kept and why. Do not store tokens in `localStorage` unless sjwst's documentation requires it.
 6. Confirm that nothing in `host/` contains a secret, a database driver, or a `VITE_`-prefixed secret.
 
----
-
 ## 11. Run it and explain
 
 Tell the user clearly:
@@ -303,8 +309,6 @@ Read the scripts in `server/package.json` and `host/package.json`, then give the
 
 If something fails, check in this order: is the server running, does the host point at the right port, is the host's origin in `allowedSite`, is the database running, and are the `.env` keys set. Do not ask for secret values while troubleshooting.
 
----
-
 ## 12. Finish
 
 1. Ask the user to confirm, then delete `.nero-src/`.
@@ -314,3 +318,129 @@ If something fails, check in this order: is the server running, does the host po
    - Without git: remove the files listed in the manifest.
    - Installers launched on their machine (XAMPP, PostgreSQL, SQL Server, and so on) are uninstalled through the operating system's own uninstall settings.
 4. Remind the user to keep `.env` out of version control and never to share its contents.
+
+## Final notes
+
+Schema versioning workflow — bindoc/schema requirement
+
+13. Create the bindoc/schema copy
+    - Every schema migration must also be copied into:
+      ```
+      bindoc/schema/
+      ```
+    - Use the exact same filename and exact same SQL content as the
+      migration in:
+      ```
+      server/database/schema/
+      ```
+    - Example:
+      ```
+      server/database/schema/schema_v20_feedback_reason.sql
+      bindoc/schema/schema_v20_feedback_reason.sql
+      ```
+    - The bindoc/schema copy is the documented/reference copy used for
+      project records and review. It must not be modified independently.
+
+14. Verify both schema copies match
+    Run from the repository root:
+    ```
+    cmp \
+      server/database/schema/schema_v20_feedback_reason.sql \
+      bindoc/schema/schema_v20_feedback_reason.sql
+    ```
+    If cmp produces no output and exits successfully, both files are identical.
+
+    Also verify that the file exists:
+    ```
+    test -f bindoc/schema/schema_v20_feedback_reason.sql
+    ```
+15. Update the schema index
+    Add the new migration to the relevant schema documentation, including:
+
+    - Migration filename
+    - Schema version
+    - Previous schema version
+    - What changed
+    - Which application version requires it
+    - Whether existing data is preserved
+    - Whether a backup is required
+    - Whether the migration is reversible
+    - Where the authoritative SQL file is located
+
+    Example:
+
+    | Version | Migration file | Change |
+    | --- | --- | --- |
+    | v20 | schema_v20_feedback_reason.sql | Adds an optional feedback reason |
+    | v19 | schema_v19_feedback_downvotes.sql | Adds persistent down-votes |
+
+16. Keep bindoc/schema synchronized
+    When creating a migration:
+
+    1. Create the authoritative SQL file in:
+       `server/database/schema/`
+
+    2. Copy it unchanged into:
+       `bindoc/schema/`
+
+    3. Run cmp to confirm both copies match.
+
+    4. Update the schema documentation.
+
+    5. Apply the authoritative migration to the selected database.
+
+    6. Record the applied version in TESTLOG.md or the deployment record.
+
+17. Never apply a bindoc/schema copy directly
+    - bindoc/schema is a reference/archive location.
+    - The deployment process should apply the migration from:
+      ```
+      server/database/schema/
+      ```
+    - The bindoc/schema copy exists so the project documentation and
+      repository records preserve the same migration content.
+
+18. Required file layout example
+```
+    
+    database/
+        schema/
+          schema_v18_validator_developer_access.sql
+          schema_v19_feedback_downvotes.sql
+          schema_v20_feedback_reason.sql
+
+    bindoc/
+      schema/
+        schema_v18_validator_developer_access.sql
+        schema_v19_feedback_downvotes.sql
+        schema_v20_feedback_reason.sql
+```
+19. Required schema-version checklist
+
+   - [ ] Next version number selected
+   - [ ] Migration filename follows schema_vNN_<description>.sql
+   - [ ] Migration includes the previous-version requirement
+   - [ ] SQL reviewed for destructive behavior
+   - [ ] Existing data is preserved
+   - [ ] Migration tested on a disposable database
+   - [ ] Fresh database migration sequence passes
+   - [ ] Authoritative file added to `server/database/schema/`
+   - [ ] Identical copy added to `bindoc/schema/`
+   - [ ] cmp confirms both copies are identical
+   - [ ] Database documentation updated
+   - [ ] API/application code updated when required
+   - [ ] Production database backup created
+   - [ ] Migration applied by a migration administrator
+   - [ ] Schema verified after application
+   - [ ] Deployment recorded
+   - [ ] Previous application release retained for rollback
+
+20. Correct versioning rule
+
+    A schema version is immutable, numbered SQL that moves the database from
+    the previous known state to the next known state.
+
+    The authoritative migration lives in `database/schema/`.
+    An identical reference copy lives in `bindoc/schema/`.
+    The application code must match the deployed schema.
+    The deployment record must identify the exact schema version that is active.

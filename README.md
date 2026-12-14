@@ -3,14 +3,13 @@
 
 <div align="center">
   <img src="projects/project-AD/resource/jb/justbored.svg" width="100%" />
-</div>
 <p align="center"><sub>Pronnouced as JBV2 but you can call it whatever, i'm <strong>Just Bored</strong>.</sub></p>
-<center>
 
 [![GitHub](https://img.shields.io/badge/GitHub-KeiNerokami-black?style=for-the-badge&logo=github)](https://github.com/KeiNerokami)
 [![Email](https://img.shields.io/badge/Email-ReiMe-red?style=for-the-badge&logo=gmail)](mailto:unknown.bit.609@gmail.com)
 
-</center>
+</div>
+
 
 ### Overview
 This repository is a personal repository for projects that I should and must build, or leave behind for me not to mind.

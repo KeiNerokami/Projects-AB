@@ -28,6 +28,14 @@ Some skills came from, [mattpocock](https://github.com/mattpocock/skills)'s skil
 
 
 
+for mattpococks skills you may run this in your local device, you made need to install some Command-Line Tools like `npx`.
+Mattpocock skills tree
+```bash
+npx skills add mattpocock/skills
+```
+> [!NOTE]
+> For more agentic Agentic skills check out [AgenticSkills](https://agenticskills.io) its a hive full of Agent skills curated for your agents.
+
 
 
  
