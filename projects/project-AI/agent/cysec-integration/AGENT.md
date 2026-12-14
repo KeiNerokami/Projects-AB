@@ -193,51 +193,120 @@ Do not embed version-pinned installer URLs or PowerShell download commands.
 Vendor links may change; use the vendor's current official documentation.
 
 ### `sqlite.js`
-- Nothing to install. Ask for its properties (section 8), such as the database file location.
+- No database server or installer is required.
+- Ask the user with the question capability:
+  - **Where should the SQLite database file be created?**
+  - Use the example path from `config.example.yaml` as the suggested default.
+  - Explain that this is a non-secret file path and that the directory must be writable by the server.
+- Continue to section 8 after the user confirms the path.
 
 ### `mariadb.js` (via XAMPP)
-- Ask: **Is XAMPP installed?**
-- If not, point the user to the official XAMPP download page and let them install it.
+- First detect the user's operating system from the preflight check. Do not ask the user to guess which installer to use.
+- In the question capability, explain that the user should select the XAMPP package for the detected OS:
+  - Windows: choose the **Windows** XAMPP package.
+  - macOS: choose the **macOS** XAMPP package.
+  - Linux: choose the **Linux** XAMPP package for their CPU architecture.
+- Include the official download page link: [Download XAMPP](https://www.apachefriends.org/download.html).
+- Ask:
+  - **Is XAMPP installed?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to open the official download page, choose the package identified for their detected OS, and install it. Then wait for them to confirm installation is complete. Do not download or run the installer.
 - Explain that the user must start MySQL/MariaDB from the XAMPP Control Panel before the server can connect, and recommend creating a dedicated database user for the app instead of using `root`. Do not run SQL that contains credentials from chat.
 
 ### `postgresql.js`
-- Ask: **Is PostgreSQL installed?**
-- If not, point the user to the official PostgreSQL download page and let them install it.
-- Tell the user the installer will ask them to set a superuser password. They keep it to themselves and put it in `.env` later.
+- First detect the user's operating system from the preflight check. Do not ask the user to guess which installer to use.
+- In the question capability, explain that the user should select the PostgreSQL package for the detected OS:
+  - Windows: choose the **Windows** installer.
+  - macOS: choose the **macOS** installer or package manager instructions.
+  - Linux: choose the instructions for the detected distribution.
+- Include the official download page link: [Download PostgreSQL](https://www.postgresql.org/download/).
+- Ask:
+  - **Is PostgreSQL installed?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to open the official download page, choose the package identified for their detected OS, and install it. Then wait for them to confirm installation is complete. Do not download or run the installer.
+- Tell the user the installer may ask them to set a superuser password. They keep it private and enter it only in `.env` later.
 
 ### `mssql.js`
-- Ask: **Is SQL Server installed?**
-- If not, point the user to Microsoft's official SQL Server download page and let them install it.
-- Explain that the installer is interactive and that the user selects Developer Edition and the installation type.
-- **SQL Server Management Studio (SSMS) is required.** Ask whether it is installed. If not, point to Microsoft's official SSMS download page and let the user install it.
+- First detect the user's operating system from the preflight check. Do not ask the user to guess which installer to use.
+- In the question capability, explain that the user should select the SQL Server package for the detected OS:
+  - Windows: choose the **Developer Edition** Windows installer.
+  - macOS or Linux: use the official container or Linux installation instructions rather than a Windows installer.
+- Include the official download page link: [Download SQL Server](https://www.microsoft.com/sql-server/sql-server-downloads).
+- Ask:
+  - **Is SQL Server installed?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to open the official download page, choose the option identified for their detected OS, and install it. Then wait for them to confirm installation is complete. Do not download or run the installer.
+- Explain that the installer is interactive and that the user selects the edition and installation type.
+- Ask separately with the question capability:
+  - **Is SQL Server Management Studio (SSMS) installed?**
+  - Include [Download SSMS](https://learn.microsoft.com/sql/ssms/download-sql-server-management-studio-ssms).
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to install SSMS only when their selected workflow requires it.
 
 ### `redis.js`
-- Ask: **Is Redis already installed?**
-- If not, explain the available Windows options (for example Redis through WSL as described in Redis's official install documentation, Docker, or a Windows-native Redis-compatible server) and ask whether they want to install one. Check the official documentation for current options and do not use third-party mirrors. Install only what the user picks, after confirmation.
+- First detect the user's operating system from the preflight check. Do not ask the user to guess which installation method to use.
+- In the question capability, explain the official options for the detected OS:
+  - Windows: use the official Redis documentation for WSL, Docker, or another supported option.
+  - macOS: use the official Redis installation instructions for macOS.
+  - Linux: use the official Redis installation instructions for the detected distribution.
+- Include the official installation page link: [Install Redis](https://redis.io/docs/latest/operate/oss_and_stack/install/archive/install-redis/).
+- Ask:
+  - **Is Redis installed and running?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to open the official installation page, choose the option identified for their detected OS, and install or start Redis. Then wait for them to confirm it is running. Do not download, launch, or configure Redis on their behalf.
 
 ### `mongo.js`
-- Ask: **Is MongoDB Community Server installed?**
-- If not, offer the official Windows installer from MongoDB's download page and ask whether they also want **MongoDB Compass**. Let the user run the installer.
+- First detect the user's operating system from the preflight check. Do not ask the user to guess which installer to use.
+- In the question capability, explain that the user should select the MongoDB Community Server package for the detected OS:
+  - Windows: choose the **Windows** Community Server installer.
+  - macOS: choose the **macOS** Community Server package.
+  - Linux: choose the package or instructions for the detected distribution.
+- Include the official download page link: [Download MongoDB Community Server](https://www.mongodb.com/try/download/community).
+- Ask:
+  - **Is MongoDB Community Server installed and running?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to open the official download page, choose the package identified for their detected OS, and install it. Then wait for them to confirm it is running. Do not download or run the installer.
+- Ask separately with the question capability:
+  - **Do you also want MongoDB Compass?**
+  - Include [Download MongoDB Compass](https://www.mongodb.com/try/download/compass).
+  - Provide a yes/no input with the default `No`.
+- Compass is optional; do not install it unless the user chooses `Yes`.
 
 ### `turso.js` (cloud)
-- Ask: **Is the Turso CLI installed?**
-- If not, show the official installation instructions for the user's operating system from Turso's documentation (https://docs.turso.tech/cli/installation) and run nothing until they approve the exact command.
+- First detect the user's operating system from the preflight check.
+- In the question capability, include the official installation page: [Install the Turso CLI](https://docs.turso.tech/cli/installation).
+- Explain that the user should follow the instructions for the detected OS and architecture.
+- Ask:
+  - **Is the Turso CLI installed?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to install it from the official page and wait for confirmation. Do not run the installation command.
 - Requires: database URL and an authentication token.
 
 ### `d1.js` (cloud)
-- Ask: **Is the Wrangler CLI installed?**
-- If not, show the official installation instructions (https://developers.cloudflare.com/workers/wrangler/install-and-update/).
+- First detect the user's operating system from the preflight check.
+- In the question capability, include the official installation page: [Install Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/).
+- Explain that the user should follow the instructions for the detected OS and architecture.
+- Ask:
+  - **Is the Wrangler CLI installed?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to install it from the official page and wait for confirmation. Do not run the installation command.
 - Explain that **Cloudflare D1 requires a Cloudflare account and authentication** (`wrangler login`, done by the user).
 - Requires: database ID and account ID. The runtime D1 binding is supplied by the host runtime; do not invent a database package or a replacement for the binding.
 
 ### `neon.js` (cloud)
-- Ask: **Does a Neon project and database already exist?**
-- If not, explain how to create one in the Neon dashboard. The user does this themselves.
+- In the question capability, include the official Neon signup/project page: [Create a Neon project](https://neon.com/docs/get-started-with-neon/signing-up).
+- Ask:
+  - **Does a Neon project and database already exist?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to create the project and database in the Neon dashboard using the official page, then wait for confirmation. Do not create the project or enter credentials.
 - Requires: connection string and SSL configuration. The connection string contains credentials, so it belongs in `.env`.
 
 ### `supab.js` (cloud)
-- Ask: **Does a Supabase project already exist?**
-- If not, explain how to create one in the Supabase dashboard. The user does this themselves.
+- In the question capability, include the official Supabase dashboard link: [Create a Supabase project](https://supabase.com/dashboard).
+- Ask:
+  - **Does a Supabase project already exist?**
+  - Provide a yes/no input with the default `No`.
+- If the answer is `No`, tell the user to create the project in the Supabase dashboard using the official link, then wait for confirmation. Do not create the project or enter credentials.
 - Requires: project URL, API key, and database connection properties.
 
 If a vendor link has moved, search the vendor's official documentation. Do not use unofficial mirrors.

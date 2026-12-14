@@ -1,0 +1,14 @@
+{
+  "name": "pals-node",
+  "version": "0.1.0",
+  "description": "Node.js counterparts for the PALs API modules",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
